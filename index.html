@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtualgucci Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background: #0a0a0a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 200vh;
+    }
+
+    /* === Sticky заголовок с аватаркой (настоящий blur + мини-glow) === */
+    .header-container {
+      position: sticky;
+      top: 20px;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      opacity: 0;
+      animation: fadeIn 1s forwards 0.2s;
+    }
+
+    .header-card {
+      position: relative; /* для псевдоэлемента glow */
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: rgba(0, 0, 0, 0.4); /* черный с прозрачностью */
+      backdrop-filter: blur(20px); /* настоящий frosted glass */
+      -webkit-backdrop-filter: blur(20px); /* для Safari */
+      padding: 8px 16px;
+      border-radius: 50px;
+      box-shadow: 0 0 5px rgba(255,255,255,0.1); /* тонкий glow */
+    }
+
+    .header-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 50px;
+      box-shadow: 0 0 15px rgba(255,255,255,0.08); /* мини glow по краям */
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 150%;
+      height: 150%;
+      background: radial-gradient(circle, rgba(255,255,255,0.5) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      filter: blur(12px);
+      pointer-events: none;
+      animation: glowPulse 2s infinite alternate;
+    }
+
+    .nickname {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255,255,255,0.3);
+      white-space: nowrap;
+    }
+
+    @keyframes glowPulse {
+      from { opacity: 0.6; transform: translate(-50%, -50%) scale(1);}
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1.05);}
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+
+    /* === Надпись ТОВАРЫ === */
+    .section-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 40px;
+      margin-bottom: 20px;
+    }
+
+    /* === Видео-блоки === */
+    .video-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      border-radius: 16px;
+      max-width: 360px;
+      margin-bottom: 30px;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease-out;
+    }
+
+    .video-block.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .video-subtitle {
+      font-size: 22px;
+      font-weight: 700;
+      text-decoration: underline;
+      color: #ffffff;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 320px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(255,255,255,0.2);
+    }
+
+    .video-wrapper video {
+      width: 100%;
+      border-radius: 16px;
+      display: block;
+      autoplay: true;
+      loop: true;
+      muted: true;
+      controls;
+    }
+
+    .video-wrapper::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 140%;
+      height: 140%;
+      background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      border-radius: 16px;
+      filter: blur(15px);
+      pointer-events: none;
+      animation: glowPulse 2s infinite alternate;
+    }
+
+    .video-description {
+      font-size: 16px;
+      text-align: center;
+      color: #ddd;
+      backdrop-filter: blur(6px);
+      background: rgba(255,255,255,0.05);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    /* === Конечный текст с ссылкой === */
+    .purchase-text {
+      font-size: 18px;
+      text-align: center;
+      margin: 50px 0 30px;
+    }
+
+    .purchase-text a {
+      color: #00bfff;
+      text-decoration: underline;
+      font-weight: 700;
+      transition: all 0.3s ease;
+    }
+
+    .purchase-text a:hover {
+      color: #fff;
+      text-shadow: 0 0 10px #00bfff;
+    }
+
+    @media (max-width: 480px) {
+      .section-title {
+        font-size: 24px;
+      }
+      .video-subtitle {
+        font-size: 20px;
+      }
+      .purchase-text {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Заголовок с аватаркой и ником -->
+  <div class="header-container">
+    <div class="header-card">
+      <div class="avatar-wrapper">
+        <img src="ph1.jpg" alt="Virtualgucci Avatar">
+      </div>
+      <div class="nickname">Virtualgucci</div>
+    </div>
+  </div>
+
+  <!-- Надпись ТОВАРЫ -->
+  <div class="section-title">ТОВАРЫ</div>
+
+  <!-- Первый товар -->
+  <div class="video-block">
+    <div class="video-subtitle">НАГРУЗ</div>
+    <div class="video-wrapper">
+      <video src="vd1.mp4" poster="ph1.jpg" autoplay loop muted controls></video>
+    </div>
+    <div class="video-description">
+      С ним вас будет очень тяжело поймать, вы будете летать по карте, попасть в вас практически невозможно.
+    </div>
+  </div>
+
+  <!-- Второй товар -->
+  <div class="video-block">
+    <div class="video-subtitle">АНТИТП</div>
+    <div class="video-wrapper">
+      <video src="vd2.mp4" poster="ph1.jpg" autoplay loop muted controls></video>
+    </div>
+    <div class="video-description">
+      Люди практически перестают трепаться, на вас это не действует.
+    </div>
+  </div>
+
+  <!-- Третий товар -->
+  <div class="video-block">
+    <div class="video-subtitle">РЕДУКС</div>
+    <div class="video-wrapper">
+      <video src="vd3.mp4" poster="ph1.jpg" autoplay loop muted controls></video>
+    </div>
+    <div class="video-description">
+      Редукс с стрельбой без отдачи, Х2 патронами.
+    </div>
+  </div>
+
+  <!-- Конечный текст с ссылкой -->
+  <div class="purchase-text">
+    Для приобретения какого-то товара отпишите в телеграм <a href="https://t.me/xdefofcult" target="_blank">КЛИК</a>
+  </div>
+
+  <script>
+    // Анимация появления видео-блоков при скролле
+    const blocks = document.querySelectorAll('.video-block');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.2 });
+
+    blocks.forEach(block => observer.observe(block));
+  </script>
+
+</body>
+</html>
+
